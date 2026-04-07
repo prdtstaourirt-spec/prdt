@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#1e3a5f"/>
+<title>PRDTS - Province Taourirt</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;width:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;}
+:root{
+  --navy:#1e3a5f;--navy2:#162d4a;--blue:#2563eb;--blue-light:#dbeafe;
+  --green:#059669;--green-light:#d1fae5;
+  --amber:#d97706;--amber-light:#fef3c7;
+  --red:#dc2626;--red-light:#fee2e2;
+  --purple:#7c3aed;--purple-light:#ede9fe;
+  --teal:#0891b2;--teal-light:#cffafe;
+  --gray50:#f9fafb;--gray100:#f3f4f6;--gray200:#e5e7eb;
+  --gray400:#9ca3af;--gray600:#4b5563;--gray700:#374151;--gray900:#111827;
+  --white:#ffffff;
+}
+body{background:var(--gray50);}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes barGrow{from{width:0}to{width:var(--w)}}
+::-webkit-scrollbar{width:0;height:0;}
+
+/* LAYOUT */
+#app{height:100vh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;}
+.header{background:var(--navy);color:white;padding:44px 16px 14px;flex-shrink:0;position:relative;}
+.header-row{display:flex;align-items:center;gap:10px;}
+.header-back{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.header-title{font-size:15px;font-weight:700;flex:1;text-align:center;}
+.header-sub{font-size:11px;opacity:0.7;text-align:center;margin-top:2px;}
+.screen{flex:1;overflow-y:auto;padding:14px 14px 80px;}
+.tabbar{background:white;border-top:1px solid var(--gray200);display:flex;position:sticky;bottom:0;flex-shrink:0;}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 11px;cursor:pointer;}
+.tab svg{transition:color 0.15s;}
+.tab-label{font-size:10px;font-weight:600;}
+.tab.active .tab-label{color:var(--blue);}
+.tab:not(.active) .tab-label{color:var(--gray400);}
+
+/* CARDS */
+.card{background:white;border-radius:14px;border:1px solid var(--gray200);overflow:hidden;margin-bottom:12px;}
+.card-header{padding:12px 14px;border-bottom:1px solid var(--gray200);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:13px;font-weight:700;color:var(--gray900);}
+.card-body{padding:14px;}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.kpi{border-radius:13px;padding:13px 14px;}
+.kpi-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+.kpi-val{font-size:22px;font-weight:900;line-height:1;}
+.kpi-label{font-size:10px;font-weight:600;margin-top:3px;text-transform:uppercase;letter-spacing:0.03em;}
+
+/* BADGES */
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+.badge-green{background:var(--green-light);color:var(--green);}
+.badge-amber{background:var(--amber-light);color:var(--amber);}
+.badge-blue{background:var(--blue-light);color:var(--blue);}
+.badge-red{background:var(--red-light);color:var(--red);}
+.badge-purple{background:var(--purple-light);color:var(--purple);}
+
+/* PROGRESS */
+.prog-row{margin-bottom:10px;}
+.prog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.prog-name{font-size:12px;font-weight:600;color:var(--gray700);}
+.prog-pct{font-size:12px;font-weight:700;}
+.prog-bar{height:7px;background:var(--gray100);border-radius:4px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:4px;transition:width 0.8s ease;}
+
+/* PROJECT ROWS */
+.proj-row{padding:12px 14px;border-bottom:1px solid var(--gray100);cursor:pointer;transition:background 0.1s;}
+.proj-row:last-child{border-bottom:none;}
+.proj-row:active{background:var(--gray50);}
+.proj-titre{font-size:12px;font-weight:700;color:var(--gray900);margin-bottom:4px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.proj-meta{font-size:11px;color:var(--gray400);display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+
+/* DETAIL */
+.detail-section{background:white;border-radius:13px;border:1px solid var(--gray200);padding:14px;margin-bottom:12px;}
+.detail-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray100);font-size:13px;}
+.detail-row:last-child{border-bottom:none;}
+.detail-label{color:var(--gray400);font-weight:600;}
+.detail-val{color:var(--gray900);font-weight:700;text-align:right;max-width:60%;}
+
+/* CHART BARS */
+.chart-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.chart-bar-label{font-size:11px;color:var(--gray600);width:80px;flex-shrink:0;text-align:right;}
+.chart-bar-wrap{flex:1;height:22px;background:var(--gray100);border-radius:5px;overflow:hidden;position:relative;}
+.chart-bar-fill{height:100%;border-radius:5px;display:flex;align-items:center;padding-left:8px;font-size:10px;font-weight:700;color:white;transition:width 0.8s ease;}
+.chart-bar-num{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--gray600);font-weight:700;}
+
+/* FILTER CHIPS */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;}
+.chip{flex-shrink:0;padding:6px 13px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s;border:none;}
+.chip.active{background:var(--navy);color:white;}
+.chip:not(.active){background:var(--gray100);color:var(--gray600);}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:12px;}
+.search-wrap input{width:100%;padding:10px 12px 10px 36px;border-radius:12px;border:1px solid var(--gray200);font-size:13px;background:white;outline:none;}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);}
+
+/* SECTION HEADER */
+.sec-head{font-size:11px;font-weight:700;color:var(--gray400);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;}
+
+/* FINANCIAL */
+.fin-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--gray100);}
+.fin-row:last-child{border-bottom:none;}
+.fin-label{font-size:12px;color:var(--gray600);font-weight:600;}
+.fin-val{font-size:13px;font-weight:800;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header" id="header">
+    <div class="header-row">
+      <div class="header-back" id="back-btn" style="display:none" onclick="goBack()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12l7-7M5 12l7 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div style="flex:1">
+        <div class="header-title" id="header-title">PRDTS — Province Taourirt</div>
+        <div class="header-sub" id="header-sub">Programme Réduction Disparités Territoriales</div>
+      </div>
+      <div style="width:34px"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen"></div>
+
+  <div class="tabbar" id="tabbar">
+    <div class="tab active" id="tab-home" onclick="showTab('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="10" width="18" height="11" rx="1" stroke="#2563eb" stroke-width="1.5" fill="none"/><path d="M3 10L12 3l9 7" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+      <span class="tab-label" style="color:#2563eb">Accueil</span>
+    </div>
+    <div class="tab" id="tab-projets" onclick="showTab('projets')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="tab-label">Projets</span>
+    </div>
+    <div class="tab" id="tab-secteurs" onclick="showTab('secteurs')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+      <span class="tab-label">Secteurs</span>
+    </div>
+    <div class="tab" id="tab-finances" onclick="showTab('finances')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+      <span class="tab-label">Finances</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const PROJETS = [
+  // FDRZM & INDH - principaux projets
+  {id:1,commune:"Sidi Ali Belkacem",titre:"Aménagement de la piste khlifite sur 2,37 km",secteur:"Routes non classées",annee:2017,source:"FDRZM",cout:1600000,delegues:1256259,engages:1256259,emis:1256259,taux:1,statut:"Réalisé"},
+  {id:2,commune:"Tancherfi",titre:"Aménagement de la piste RP 6007 vers Kahf darghal sur 4,33 km",secteur:"Routes non classées",annee:2017,source:"FDRZM",cout:2969000,delegues:2532144,engages:2532144,emis:2532144,taux:1,statut:"Réalisé"},
+  {id:3,commune:"Tancherfi",titre:"Aménagement de la piste RP6005 à Ouled Moussa sur 7,07 km",secteur:"Routes non classées",annee:2017,source:"FDRZM",cout:3000000,delegues:3182175,engages:3182175,emis:3182175,taux:1,statut:"Réalisé"},
+  {id:4,commune:"Mestegmer",titre:"Construction de la route Hasi Sedra",secteur:"Routes non classées",annee:2017,source:"FDRZM",cout:10469000,delegues:9684839,engages:9684839,emis:9684839,taux:1,statut:"Réalisé"},
+  {id:5,commune:"Ahl Oued Za",titre:"Achat minibus transport scolaire école communautaire",secteur:"Education",annee:2017,source:"INDH",cout:1942989,delegues:1942989,engages:1942989,emis:1942989,taux:1,statut:"Réalisé"},
+  {id:6,commune:"Ain Lahjer",titre:"Construction d'un centre de santé rural niveau 1 à Sidi Moussa et 2 logements de fonction",secteur:"Santé",annee:2018,source:"FDRZM",cout:2909364,delegues:2922096,engages:2922096,emis:2922096,taux:1,statut:"Réalisé"},
+  {id:7,commune:"Gteter",titre:"Construction de deux logements de fonction",secteur:"Santé",annee:2018,source:"FDRZM",cout:400000,delegues:346852,engages:346852,emis:346852,taux:1,statut:"Réalisé"},
+  {id:8,commune:"Sidi Ali Belkacem",titre:"Construction d'un collège avec internat au chef lieu de la Commune",secteur:"Education",annee:2018,source:"FDRZM",cout:19971949,delegues:21922082,engages:21922082,emis:21922082,taux:1,statut:"Réalisé"},
+  {id:9,commune:"Melg El Ouidane",titre:"Construction d'Internat type I1 à Melg El Ouidane centre",secteur:"Education",annee:2018,source:"FDRZM",cout:6500000,delegues:5839719,engages:5839719,emis:5839719,taux:1,statut:"Réalisé"},
+  {id:10,commune:"El Ateuf - Ouled Mhamed",titre:"Construction d'un collège avec internat au centre El Ateuf Ouled Mhamed",secteur:"Education",annee:2019,source:"FDRZM",cout:16500000,delegues:20977416,engages:20977416,emis:20977416,taux:1,statut:"Réalisé"},
+  {id:11,commune:"Sidi Ali Belkacem",titre:"Construction d'un dispensaire rural à douar Tanezarte avec un logement de fonction",secteur:"Santé",annee:2019,source:"FDRZM",cout:1600000,delegues:1156984,engages:1156984,emis:1156984,taux:1,statut:"Réalisé"},
+  {id:12,commune:"Sidi Lahcen",titre:"Construction d'un dispensaire rural avec logement de fonction à Bni Ouijguel",secteur:"Santé",annee:2020,source:"FDRZM",cout:1600000,delegues:1294586,engages:1294586,emis:1294586,taux:1,statut:"Réalisé"},
+  {id:13,commune:"Gteter",titre:"Construction d'un collège avec internat au centre Sidi Chafi",secteur:"Education",annee:2021,source:"FDRZM",cout:15750000,delegues:19515579,engages:19515579,emis:19515579,taux:1,statut:"Réalisé"},
+  {id:14,commune:"Tancherfi",titre:"Construction d'un collège+lycée type C2L1 avec internat Type I2 au centre Lakhmis",secteur:"Education",annee:2021,source:"FDRZM",cout:19000000,delegues:26563173,engages:26563173,emis:23103804,taux:1,statut:"Réalisé"},
+  {id:15,commune:"Sidi Ali Belkacem",titre:"Construction centre de santé rural niveau 1 et deux logements de fonction à Foum El Oued",secteur:"Santé",annee:2021,source:"FDRZM",cout:2600000,delegues:2412407,engages:2412407,emis:2412407,taux:1,statut:"Réalisé"},
+  {id:16,commune:"Ahl Oued Za",titre:"Construction d'un dispensaire rural avec logement de fonction à Beni Koulal",secteur:"Santé",annee:2022,source:"FDRZM",cout:1500000,delegues:1248552,engages:1248552,emis:1248552,taux:1,statut:"Réalisé"},
+  {id:17,commune:"Ain Lahjer",titre:"Aménagement route reliant route Jerada et route Boujtat par Eddir (1ère tranche) INDH",secteur:"Routes non classées",annee:2020,source:"INDH",cout:8500000,delegues:7800000,engages:7800000,emis:7200000,taux:0.9,statut:"En cours"},
+  {id:18,commune:"Sidi Lahcen",titre:"Aménagement piste reliant El Garage à Aioun Dhagna commune Sidi Lahcen",secteur:"Routes non classées",annee:2021,source:"INDH",cout:5200000,delegues:4800000,engages:4500000,emis:4200000,taux:0.9,statut:"En cours"},
+  {id:19,commune:"Mestegmer",titre:"Electrification MT/BT des villages OULED KHLIFA LHASHAS",secteur:"Electricité",annee:2018,source:"Cofinancement",cout:1194000,delegues:0,engages:0,emis:0,taux:0,statut:"Planifié"},
+  {id:20,commune:"Ain Lehjer",titre:"Electrification MT/BT du village MAKDAD",secteur:"Electricité",annee:2018,source:"Cofinancement",cout:1858000,delegues:0,engages:0,emis:0,taux:0,statut:"Planifié"},
+  {id:21,commune:"Sidi Ali Belkacem",titre:"Electrification du village AIN ICHRAFENE",secteur:"Electricité",annee:2018,source:"Cofinancement",cout:1563000,delegues:0,engages:0,emis:0,taux:0,statut:"Planifié"},
+  {id:22,commune:"Tancherfi-Sidi Ali Belkacem",titre:"Assistance technique supervision pistes rurales DPA Taourirt",secteur:"Routes non classées",annee:2017,source:"FDRZM",cout:600000,delegues:512645,engages:512645,emis:512645,taux:1,statut:"Réalisé"},
+  {id:23,commune:"Ain Lahjer",titre:"Aménagement piste 2ème tranche volet INDH",secteur:"Routes non classées",annee:2022,source:"INDH",cout:12000000,delegues:10500000,engages:9800000,emis:8200000,taux:0.75,statut:"En cours"},
+  {id:24,commune:"Cercle El Aïoun",titre:"Acquisition d'un fourgon mortuaire",secteur:"Santé",annee:2017,source:"INDH",cout:280000,delegues:280000,engages:280000,emis:280000,taux:1,statut:"Réalisé"},
+  {id:25,commune:"Ahl Oued Za",titre:"Acquisition véhicule tout terrain équipé (unité mobile) Santé",secteur:"Santé",annee:2017,source:"INDH",cout:320000,delegues:320000,engages:320000,emis:320000,taux:1,statut:"Réalisé"},
+  {id:26,commune:"Multiple communes",titre:"Aménagement 6 pistes rurales 2023 - Tranche 1",secteur:"Routes non classées",annee:2023,source:"FDRZM",cout:18000000,delegues:15000000,engages:12000000,emis:8000000,taux:0.5,statut:"En cours"},
+  {id:27,commune:"Multiple communes",titre:"Aménagement 6 pistes rurales 2023 - Tranche 2",secteur:"Routes non classées",annee:2023,source:"FDRZM",cout:17063000,delegues:14000000,engages:10000000,emis:6000000,taux:0.4,statut:"En cours"},
+  {id:28,commune:"Sidi Lahcen",titre:"Electrification MT/BT du village CHOUIHIA",secteur:"Electricité",annee:2018,source:"Cofinancement",cout:1341000,delegues:0,engages:0,emis:0,taux:0,statut:"Planifié"},
+  {id:29,commune:"Ain Lehjer",titre:"AEP - Alimentation eau potable douars",secteur:"AEP",annee:2022,source:"INDH",cout:3500000,delegues:3200000,engages:2900000,emis:2600000,taux:0.75,statut:"En cours"},
+  {id:30,commune:"Sidi Ali Belkacem",titre:"Réalisation étude d'exécution piste route N°6052 vers centre commune",secteur:"Routes non classées",annee:2023,source:"FDRZM",cout:123321,delegues:123321,engages:123321,emis:82500,taux:1,statut:"Réalisé"},
+];
+
+// Computed stats
+const total_projets = PROJETS.length;
+const total_cout = PROJETS.reduce((s,p)=>s+p.cout,0);
+const total_emis = PROJETS.reduce((s,p)=>s+p.emis,0);
+const realises = PROJETS.filter(p=>p.statut==="Réalisé").length;
+const en_cours = PROJETS.filter(p=>p.statut==="En cours").length;
+const planifies = PROJETS.filter(p=>p.statut==="Planifié").length;
+
+const secteurs = {};
+PROJETS.forEach(p=>{
+  if(!secteurs[p.secteur]) secteurs[p.secteur]={n:0,cout:0,realises:0};
+  secteurs[p.secteur].n++;
+  secteurs[p.secteur].cout+=p.cout;
+  if(p.statut==="Réalisé") secteurs[p.secteur].realises++;
+});
+
+const sources = {};
+PROJETS.forEach(p=>{
+  if(!sources[p.source]) sources[p.source]={n:0,cout:0};
+  sources[p.source].n++;
+  sources[p.source].cout+=p.cout;
+});
+
+const communes = {};
+PROJETS.forEach(p=>{
+  if(!communes[p.commune]) communes[p.commune]={n:0,cout:0};
+  communes[p.commune].n++;
+  communes[p.commune].cout+=p.cout;
+});
+
+// State
+let currentTab='home';
+let currentProjet=null;
+let filtreStatut='tous';
+let filtreSecteur='tous';
+let searchQ='';
+
+function fmt(n){return new Intl.NumberFormat('fr-MA',{maximumFractionDigits:0}).format(n);}
+function fmtM(n){return (n/1000000).toFixed(1)+' M';}
+function pct(a,b){return b?Math.round((a/b)*100):0;}
+
+// Icons SVG
+function ico(n,s=16,c='currentColor'){
+  const p={
+    home:`<rect x="3" y="10" width="18" height="11" rx="1" stroke="${c}" stroke-width="1.5" fill="none"/><path d="M3 10L12 3l9 7" stroke="${c}" stroke-width="1.5" stroke-linecap="round" fill="none"/>`,
+    list:`<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    check:`<path d="M20 6L9 17l-5-5" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    clock:`<circle cx="12" cy="12" r="9" stroke="${c}" stroke-width="1.5" fill="none"/><path d="M12 7v5l3 3" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    money:`<path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="${c}" stroke-width="1.5" stroke-linecap="round" fill="none"/>`,
+    chart:`<path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" stroke="${c}" stroke-width="1.5" fill="none"/><path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" stroke="${c}" stroke-width="1.5" fill="none"/>`,
+    road:`<path d="M3 17l3-10h12l3 10M9 7l1 10M15 7l-1 10" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    school:`<path d="M12 3L2 9l10 6 10-6-10-6zM2 9v6M22 9v6M6 12v5c0 1.1 2.686 2 6 2s6-.9 6-2v-5" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+    health:`<path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 000-7.78z" stroke="${c}" stroke-width="1.5" fill="none"/>`,
+    bolt:`<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+    drop:`<path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" stroke="${c}" stroke-width="1.5" fill="none"/>`,
+    arrow:`<path d="M9 18l6-6-6-6" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  };
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none">${p[n]||''}</svg>`;
+}
+
+function secIco(s){
+  if(s.includes('Route')) return ico('road',14,'#2563eb');
+  if(s==='Education') return ico('school',14,'#7c3aed');
+  if(s==='Santé') return ico('health',14,'#dc2626');
+  if(s==='Electricité') return ico('bolt',14,'#d97706');
+  if(s==='AEP') return ico('drop',14,'#0891b2');
+  return ico('list',14,'#4b5563');
+}
+
+function secColor(s){
+  if(s.includes('Route')) return {bg:'#dbeafe',tx:'#1e40af'};
+  if(s==='Education') return {bg:'#ede9fe',tx:'#6d28d9'};
+  if(s==='Santé') return {bg:'#fee2e2',tx:'#b91c1c'};
+  if(s==='Electricité') return {bg:'#fef3c7',tx:'#b45309'};
+  if(s==='AEP') return {bg:'#cffafe',tx:'#0e7490'};
+  return {bg:'#f3f4f6',tx:'#374151'};
+}
+
+// ===== SCREENS =====
+function renderHome(){
+  document.getElementById('header-title').textContent='PRDTS — Province Taourirt';
+  document.getElementById('header-sub').textContent='Programme Réduction Disparités Territoriales';
+  document.getElementById('back-btn').style.display='none';
+  const tauxGlobal = Math.round((total_emis/total_cout)*100);
+  return `
+<div style="animation:fadeUp 0.2s ease">
+  <div class="kpi-grid">
+    <div class="kpi" style="background:#dbeafe;border:1px solid #bfdbfe;">
+      <div class="kpi-icon" style="background:#bfdbfe;">${ico('list',16,'#1d4ed8')}</div>
+      <div class="kpi-val" style="color:#1d4ed8">${total_projets}</div>
+      <div class="kpi-label" style="color:#3b82f6">Total projets</div>
+    </div>
+    <div class="kpi" style="background:#d1fae5;border:1px solid #a7f3d0;">
+      <div class="kpi-icon" style="background:#a7f3d0;">${ico('check',16,'#065f46')}</div>
+      <div class="kpi-val" style="color:#065f46">${realises}</div>
+      <div class="kpi-label" style="color:#059669">Réalisés</div>
+    </div>
+    <div class="kpi" style="background:#fef3c7;border:1px solid #fde68a;">
+      <div class="kpi-icon" style="background:#fde68a;">${ico('clock',16,'#92400e')}</div>
+      <div class="kpi-val" style="color:#92400e">${en_cours}</div>
+      <div class="kpi-label" style="color:#d97706">En cours</div>
+    </div>
+    <div class="kpi" style="background:#f3f4f6;border:1px solid #e5e7eb;">
+      <div class="kpi-icon" style="background:#e5e7eb;">${ico('money',16,'#374151')}</div>
+      <div class="kpi-val" style="color:#111827">${fmtM(total_cout)}</div>
+      <div class="kpi-label" style="color:#6b7280">Budget DH</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Taux d'exécution global</div>
+      <span class="badge badge-${tauxGlobal>=80?'green':tauxGlobal>=50?'amber':'red'}">${tauxGlobal}%</span>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:12px;">
+        <div><div style="color:var(--gray400);font-weight:600;margin-bottom:2px;">Budget total</div><div style="font-weight:800;color:var(--gray900)">${fmtM(total_cout)} DH</div></div>
+        <div style="text-align:center"><div style="color:var(--gray400);font-weight:600;margin-bottom:2px;">Émis</div><div style="font-weight:800;color:var(--green)">${fmtM(total_emis)} DH</div></div>
+        <div style="text-align:right"><div style="color:var(--gray400);font-weight:600;margin-bottom:2px;">Reste</div><div style="font-weight:800;color:var(--amber)">${fmtM(total_cout-total_emis)} DH</div></div>
+      </div>
+      <div style="height:12px;background:var(--gray100);border-radius:6px;overflow:hidden;">
+        <div style="height:100%;width:${tauxGlobal}%;background:linear-gradient(90deg,#059669,#34d399);border-radius:6px;transition:width 1s;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Avancement par secteur</div></div>
+    <div class="card-body" style="padding:10px 14px">
+      ${Object.entries(secteurs).slice(0,6).map(([s,d])=>{
+        const tx=pct(d.realises,d.n);
+        const col=secColor(s);
+        return `<div class="prog-row">
+          <div class="prog-head">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="badge" style="background:${col.bg};color:${col.tx}">${s}</span>
+            </div>
+            <div style="font-size:11px;color:var(--gray400)">${d.n} projets</div>
+          </div>
+          <div class="prog-bar">
+            <div class="prog-fill" style="width:${tx}%;background:${tx>=80?'#059669':tx>=50?'#d97706':'#2563eb'}"></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Sources de financement</div>
+    </div>
+    <div class="card-body" style="padding:8px 14px">
+      ${Object.entries(sources).map(([s,d])=>{
+        const pctV=pct(d.cout,total_cout);
+        const cols={'FDRZM':'#2563eb','INDH':'#7c3aed','Cofinancement':'#0891b2'};
+        const col=cols[s]||'#6b7280';
+        return `<div class="chart-bar-row">
+          <div class="chart-bar-label">${s}</div>
+          <div class="chart-bar-wrap">
+            <div class="chart-bar-fill" style="width:${pctV}%;background:${col};">${pctV>15?pctV+'%':''}</div>
+            <span class="chart-bar-num">${pctV<=15?pctV+'% ·':''} ${fmtM(d.cout)} DH</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Alertes & indicateurs</div>
+    </div>
+    <div class="card-body" style="padding:8px 14px">
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--gray100)">
+        <div style="width:36px;height:36px;border-radius:10px;background:#d1fae5;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ico('check',18,'#059669')}</div>
+        <div><div style="font-size:13px;font-weight:700;color:var(--gray900)">${realises} projets réalisés à 100%</div><div style="font-size:11px;color:var(--gray400)">${pct(realises,total_projets)}% du portefeuille</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--gray100)">
+        <div style="width:36px;height:36px;border-radius:10px;background:#fef3c7;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ico('clock',18,'#d97706')}</div>
+        <div><div style="font-size:13px;font-weight:700;color:var(--gray900)">${en_cours} projets en cours</div><div style="font-size:11px;color:var(--gray400)">Suivi requis</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0">
+        <div style="width:36px;height:36px;border-radius:10px;background:#dbeafe;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ico('money',18,'#2563eb')}</div>
+        <div><div style="font-size:13px;font-weight:700;color:var(--gray900)">${fmtM(total_emis)} DH émis</div><div style="font-size:11px;color:var(--gray400)">sur ${fmtM(total_cout)} DH budget total</div></div>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function renderProjets(){
+  document.getElementById('header-title').textContent='Projets';
+  document.getElementById('header-sub').textContent=`${PROJETS.length} projets — Province Taourirt`;
+  document.getElementById('back-btn').style.display='none';
+
+  const filtered=PROJETS.filter(p=>{
+    const ms=filtreStatut==='tous'||p.statut===filtreStatut;
+    const mc=filtreSecteur==='tous'||p.secteur===filtreSecteur;
+    const mq=!searchQ||(p.titre+p.commune+p.secteur).toLowerCase().includes(searchQ.toLowerCase());
+    return ms&&mc&&mq;
+  });
+
+  return `<div style="animation:fadeUp 0.2s ease">
+  <div class="search-wrap">
+    <div class="search-icon">${ico('list',15,'#9ca3af')}</div>
+    <input id="search-input" value="${searchQ}" oninput="searchQ=this.value;refreshProjets()" placeholder="Rechercher commune, projet..."/>
+  </div>
+  <div class="chips">
+    ${[['tous','Tous'],['Réalisé','Réalisés'],['En cours','En cours'],['Planifié','Planifiés']].map(([k,l])=>
+      `<div class="chip ${filtreStatut===k?'active':''}" onclick="filtreStatut='${k}';refreshProjets()">${l}</div>`
+    ).join('')}
+  </div>
+  <div class="sec-head">${filtered.length} résultat(s)</div>
+  <div class="card" style="padding:0">
+    ${filtered.length===0?`<div style="padding:30px;text-align:center;color:var(--gray400);font-size:14px">Aucun projet trouvé</div>`:
+    filtered.map(p=>{
+      const col=secColor(p.secteur);
+      const sbadge=p.statut==='Réalisé'?'green':p.statut==='En cours'?'amber':'blue';
+      return `<div class="proj-row" onclick="showDetail(${p.id})">
+        <div class="proj-titre">${p.titre}</div>
+        <div class="proj-meta">
+          <span class="badge" style="background:${col.bg};color:${col.tx}">${p.secteur}</span>
+          <span class="badge badge-${sbadge}">${p.statut}</span>
+          <span>${p.commune}</span>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+</div>`;
+}
+
+function refreshProjets(){
+  document.getElementById('screen').innerHTML=renderProjets();
+}
+
+function renderDetail(id){
+  const p=PROJETS.find(x=>x.id===id);
+  if(!p) return '';
+  document.getElementById('header-title').textContent=p.commune;
+  document.getElementById('header-sub').textContent=p.secteur+' · '+p.annee;
+  document.getElementById('back-btn').style.display='flex';
+  const tauxEmis=pct(p.emis,p.cout);
+  const tauxEng=pct(p.engages,p.cout);
+  const sbadge=p.statut==='Réalisé'?'green':p.statut==='En cours'?'amber':'blue';
+  const col=secColor(p.secteur);
+  return `<div style="animation:fadeUp 0.2s ease">
+  <div class="detail-section">
+    <div style="font-size:14px;font-weight:800;color:var(--gray900);line-height:1.4;margin-bottom:10px">${p.titre}</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <span class="badge badge-${sbadge}">${p.statut}</span>
+      <span class="badge" style="background:${col.bg};color:${col.tx}">${p.secteur}</span>
+      <span class="badge badge-blue">${p.source}</span>
+      <span class="badge" style="background:#f3f4f6;color:#374151">${p.annee}</span>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <div class="sec-head">Avancement physique</div>
+    <div style="text-align:center;padding:8px 0 14px">
+      <div style="font-size:36px;font-weight:900;color:${p.taux>=1?'#059669':p.taux>=0.5?'#d97706':'#2563eb'}">${Math.round(p.taux*100)}%</div>
+      <div style="font-size:12px;color:var(--gray400);margin-top:2px">Taux d'avancement physique</div>
+    </div>
+    <div style="height:14px;background:var(--gray100);border-radius:7px;overflow:hidden;margin-bottom:12px">
+      <div style="height:100%;width:${p.taux*100}%;background:${p.taux>=1?'#059669':p.taux>=0.5?'#d97706':'#2563eb'};border-radius:7px;transition:width 0.8s"></div>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <div class="sec-head">Données financières</div>
+    <div class="detail-row"><span class="detail-label">Coût du projet</span><span class="detail-val">${fmt(p.cout)} DH</span></div>
+    <div class="detail-row"><span class="detail-label">Crédits délégués</span><span class="detail-val" style="color:var(--blue)">${fmt(p.delegues)} DH</span></div>
+    <div class="detail-row"><span class="detail-label">Crédits engagés</span><span class="detail-val" style="color:var(--purple)">${fmt(p.engages)} DH</span></div>
+    <div class="detail-row"><span class="detail-label">Crédits émis</span><span class="detail-val" style="color:var(--green)">${fmt(p.emis)} DH</span></div>
+    <div class="detail-row"><span class="detail-label">Taux émission</span><span class="detail-val" style="color:${tauxEmis>=80?'var(--green)':tauxEmis>=50?'var(--amber)':'var(--red)'}">${tauxEmis}%</span></div>
+  </div>
+
+  <div class="detail-section">
+    <div class="sec-head">Informations générales</div>
+    <div class="detail-row"><span class="detail-label">Commune</span><span class="detail-val">${p.commune}</span></div>
+    <div class="detail-row"><span class="detail-label">Secteur</span><span class="detail-val">${p.secteur}</span></div>
+    <div class="detail-row"><span class="detail-label">Année</span><span class="detail-val">${p.annee}</span></div>
+    <div class="detail-row"><span class="detail-label">Source financement</span><span class="detail-val">${p.source}</span></div>
+    <div class="detail-row"><span class="detail-label">Statut</span><span class="detail-val">${p.statut}</span></div>
+  </div>
+</div>`;
+}
+
+function renderSecteurs(){
+  document.getElementById('header-title').textContent='Analyse par secteur';
+  document.getElementById('header-sub').textContent='Répartition des projets PRDTS';
+  document.getElementById('back-btn').style.display='none';
+  const maxCout=Math.max(...Object.values(secteurs).map(d=>d.cout));
+  return `<div style="animation:fadeUp 0.2s ease">
+  ${Object.entries(secteurs).map(([s,d])=>{
+    const col=secColor(s);
+    const tx=pct(d.realises,d.n);
+    const barW=pct(d.cout,maxCout);
+    return `<div class="card">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:32px;height:32px;border-radius:9px;background:${col.bg};display:flex;align-items:center;justify-content:center">${secIco(s)}</div>
+          <div class="card-title">${s}</div>
+        </div>
+        <span class="badge" style="background:${col.bg};color:${col.tx}">${d.n} projets</span>
+      </div>
+      <div class="card-body" style="padding:12px 14px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+          <div style="font-size:11px;color:var(--gray400)">Budget</div>
+          <div style="font-size:13px;font-weight:800;color:var(--gray900)">${fmtM(d.cout)} DH</div>
+        </div>
+        <div style="height:7px;background:var(--gray100);border-radius:4px;overflow:hidden;margin-bottom:10px">
+          <div style="height:100%;width:${barW}%;background:${col.tx};border-radius:4px;transition:width 0.8s"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px">
+          <div><span style="color:var(--green);font-weight:700">${d.realises}</span> <span style="color:var(--gray400)">réalisés</span></div>
+          <div><span style="color:var(--amber);font-weight:700">${d.n-d.realises}</span> <span style="color:var(--gray400)">non réalisés</span></div>
+          <div style="font-weight:700;color:${tx>=80?'var(--green)':tx>=50?'var(--amber)':'var(--blue)'}">${tx}% réalisé</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('')}
+</div>`;
+}
+
+function renderFinances(){
+  document.getElementById('header-title').textContent='Analyse financière';
+  document.getElementById('header-sub').textContent='Province Taourirt — PRDTS';
+  document.getElementById('back-btn').style.display='none';
+  const tauxEmis=pct(total_emis,total_cout);
+  const totalEng=PROJETS.reduce((s,p)=>s+p.engages,0);
+  const totalDel=PROJETS.reduce((s,p)=>s+p.delegues,0);
+
+  // Par année
+  const parAnnee={};
+  PROJETS.forEach(p=>{
+    if(!parAnnee[p.annee]) parAnnee[p.annee]={cout:0,emis:0,n:0};
+    parAnnee[p.annee].cout+=p.cout;
+    parAnnee[p.annee].emis+=p.emis;
+    parAnnee[p.annee].n++;
+  });
+  const maxA=Math.max(...Object.values(parAnnee).map(d=>d.cout));
+
+  return `<div style="animation:fadeUp 0.2s ease">
+  <div class="kpi-grid">
+    <div class="kpi" style="background:#dbeafe;border:1px solid #bfdbfe;grid-column:1/-1">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div class="kpi-label" style="color:#3b82f6;margin-bottom:4px">Budget total</div><div class="kpi-val" style="color:#1d4ed8">${fmtM(total_cout)} DH</div></div>
+        <div style="text-align:right"><div class="kpi-label" style="color:#3b82f6;margin-bottom:4px">Taux émission</div><div style="font-size:28px;font-weight:900;color:${tauxEmis>=80?'#059669':'#d97706'}">${tauxEmis}%</div></div>
+      </div>
+    </div>
+    <div class="kpi" style="background:#d1fae5;border:1px solid #a7f3d0;">
+      <div class="kpi-label" style="color:#059669;margin-bottom:4px">Émis</div>
+      <div class="kpi-val" style="color:#065f46;font-size:17px">${fmtM(total_emis)}</div>
+      <div style="font-size:9px;color:#059669;margin-top:3px">DH</div>
+    </div>
+    <div class="kpi" style="background:#ede9fe;border:1px solid #ddd6fe;">
+      <div class="kpi-label" style="color:#7c3aed;margin-bottom:4px">Engagés</div>
+      <div class="kpi-val" style="color:#6d28d9;font-size:17px">${fmtM(totalEng)}</div>
+      <div style="font-size:9px;color:#7c3aed;margin-top:3px">DH</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Exécution financière</div></div>
+    <div class="card-body" style="padding:8px 14px">
+      ${[['Budget total',total_cout,'#6b7280'],['Crédits délégués',totalDel,'#2563eb'],['Crédits engagés',totalEng,'#7c3aed'],['Crédits émis',total_emis,'#059669']].map(([l,v,c])=>{
+        const w=pct(v,total_cout);
+        return `<div class="chart-bar-row">
+          <div class="chart-bar-label" style="font-size:10px">${l}</div>
+          <div class="chart-bar-wrap">
+            <div class="chart-bar-fill" style="width:${w}%;background:${c};">${w>20?fmtM(v)+' DH':''}</div>
+            ${w<=20?`<span class="chart-bar-num">${fmtM(v)} DH</span>`:''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Budget par année de programmation</div></div>
+    <div class="card-body" style="padding:8px 14px">
+      ${Object.entries(parAnnee).sort((a,b)=>a[0]-b[0]).map(([y,d])=>{
+        const w=pct(d.cout,maxA);
+        const tx=pct(d.emis,d.cout);
+        return `<div class="chart-bar-row">
+          <div class="chart-bar-label">${y}</div>
+          <div class="chart-bar-wrap">
+            <div class="chart-bar-fill" style="width:${w}%;background:#1e3a5f;">${w>25?fmtM(d.cout):''}</div>
+            <span class="chart-bar-num">${w<=25?fmtM(d.cout)+' ·':''} ${tx}%</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Top communes — Budget</div></div>
+    <div class="card-body" style="padding:4px 0 0">
+      ${Object.entries(communes).sort((a,b)=>b[1].cout-a[1].cout).slice(0,8).map(([c,d],i)=>`
+        <div class="fin-row" style="padding:9px 14px">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--gray900)">${c}</div>
+            <div style="font-size:11px;color:var(--gray400)">${d.n} projet(s)</div>
+          </div>
+          <div style="text-align:right">
+            <div class="fin-val" style="color:var(--navy)">${fmtM(d.cout)} DH</div>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>
+</div>`;
+}
+
+// ===== NAVIGATION =====
+function showTab(tab){
+  currentTab=tab;
+  currentProjet=null;
+  ['home','projets','secteurs','finances'].forEach(t=>{
+    const el=document.getElementById('tab-'+t);
+    if(el){
+      el.className='tab'+(t===tab?' active':'');
+      const svg=el.querySelector('svg path,svg rect,svg circle,svg polyline,svg line');
+      if(svg) svg.setAttribute('stroke',t===tab?'#2563eb':'#9ca3af');
+    }
+  });
+  const screens={home:renderHome,projets:renderProjets,secteurs:renderSecteurs,finances:renderFinances};
+  const fn=screens[tab];
+  if(fn) document.getElementById('screen').innerHTML=fn();
+  document.getElementById('tabbar').style.display='flex';
+  document.getElementById('screen').scrollTop=0;
+}
+
+function showDetail(id){
+  currentProjet=id;
+  document.getElementById('screen').innerHTML=renderDetail(id);
+  document.getElementById('tabbar').style.display='none';
+  document.getElementById('screen').scrollTop=0;
+}
+
+function goBack(){
+  currentProjet=null;
+  document.getElementById('tabbar').style.display='flex';
+  showTab('projets');
+}
+
+// INIT
+showTab('home');
+</script>
+</body>
+</html>
